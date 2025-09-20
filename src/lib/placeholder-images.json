@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "ai-course",
+      "description": "An abstract representation of artificial intelligence.",
+      "imageUrl": "https://picsum.photos/seed/ai-course/600/400",
+      "imageHint": "abstract technology"
+    },
+    {
+      "id": "vlsi-course",
+      "description": "A close-up of a computer chip.",
+      "imageUrl": "https://picsum.photos/seed/vlsi-course/600/400",
+      "imageHint": "computer chip"
+    },
+    {
+      "id": "renewable-course",
+      "description": "Wind turbines in a field.",
+      "imageUrl": "https://picsum.photos/seed/renewable-course/600/400",
+      "imageHint": "wind turbines"
+    },
+    {
+      "id": "data-structures-course",
+      "description": "Abstract network connections.",
+      "imageUrl": "https://picsum.photos/seed/data-structures/600/400",
+      "imageHint": "network abstract"
+    }
+  ]
 }
