@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { generateQASummary } from '@/lib/actions';
 import {
   Card,
@@ -13,7 +14,6 @@ import {
 import { Textarea } from './ui/textarea';
 import { Button } from './ui/button';
 import { Loader2, MessageSquare, Sparkles } from 'lucide-react';
-import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { ALL_LECTURES } from '@/lib/data';
 import { Label } from './ui/label';
@@ -39,7 +39,7 @@ function SubmitButton() {
 
 export function QASummaryForm() {
   const initialState = { message: '', errors: {}, summary: '' };
-  const [state, dispatch] = useFormState(generateQASummary, initialState);
+  const [state, dispatch] = useActionState(generateQASummary, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -58,15 +58,15 @@ export function QASummaryForm() {
     <Card>
       <form action={dispatch}>
         <CardHeader>
-          <CardTitle>Q&amp;A Summarizer</CardTitle>
+          <CardTitle>Q&A Summarizer</CardTitle>
           <CardDescription>
-            Paste the transcript of a Q&amp;A session to extract key questions
+            Paste the transcript of a Q&A session to extract key questions
             and answers.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="content">Q&amp;A Transcript</Label>
+            <Label htmlFor="content">Q&A Transcript</Label>
             <Textarea
               id="content"
               name="content"

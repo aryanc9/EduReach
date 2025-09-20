@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { generateLectureSummary } from '@/lib/actions';
 import {
   Card,
@@ -13,7 +14,6 @@ import {
 import { Textarea } from './ui/textarea';
 import { Button } from './ui/button';
 import { FileText, Loader2, Sparkles } from 'lucide-react';
-import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { ALL_LECTURES } from '@/lib/data';
 import { Label } from './ui/label';
@@ -39,7 +39,7 @@ function SubmitButton() {
 
 export function LectureSummaryForm() {
   const initialState = { message: '', errors: {}, summary: '' };
-  const [state, dispatch] = useFormState(generateLectureSummary, initialState);
+  const [state, dispatch] = useActionState(generateLectureSummary, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
