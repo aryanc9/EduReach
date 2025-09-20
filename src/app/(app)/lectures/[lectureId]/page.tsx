@@ -29,10 +29,10 @@ export default function LectureDetailPage({
                 </Link>
             </Button>
         )}
-        <div className="flex items-center justify-between">
+        <div className="flex items-start justify-between">
             <div>
-                <h1 className="text-3xl font-bold font-headline">{lecture.title}</h1>
-                <p className="text-lg text-muted-foreground">
+                <h1 className="text-4xl font-bold font-headline">{lecture.title}</h1>
+                <p className="text-lg text-muted-foreground mt-1">
                 {new Date(lecture.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                 </p>
             </div>
@@ -44,9 +44,9 @@ export default function LectureDetailPage({
         </div>
       </div>
       
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2">
+          <CardTitle className="font-headline flex items-center gap-2 text-2xl">
             <Film />
             {lecture.isLive ? 'Live Session' : 'Lecture Recording'}
           </CardTitle>
@@ -55,7 +55,7 @@ export default function LectureDetailPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center">
+            <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
                 <div className="text-center text-secondary-foreground">
                     <Film className="h-16 w-16 mx-auto opacity-50"/>
                     <p className="mt-2 font-semibold">{lecture.isLive ? "Live stream placeholder" : "Video player placeholder"}</p>
@@ -67,7 +67,7 @@ export default function LectureDetailPage({
       
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Offline Access</CardTitle>
+          <CardTitle className="font-headline text-2xl">Offline Access</CardTitle>
           <CardDescription>
             Download materials to study even without an internet connection.
           </CardDescription>

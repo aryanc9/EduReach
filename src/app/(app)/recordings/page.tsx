@@ -6,13 +6,13 @@ export default function RecordingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold font-headline">All Recordings</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-4xl font-bold font-headline">All Recordings</h1>
+        <p className="text-lg text-muted-foreground">
           Catch up on past lectures from all your courses.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {recordedLectures.map((lecture) => (
           <LectureCard key={lecture.id} lecture={lecture} />
         ))}

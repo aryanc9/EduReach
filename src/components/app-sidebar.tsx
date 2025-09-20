@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   PlaySquare,
   Sparkles,
+  GraduationCap
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -49,8 +50,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
-          <Home className="h-6 w-6 text-primary" />
-          <h1 className="text-xl font-bold font-headline">EduReach</h1>
+          <GraduationCap className="h-8 w-8 text-primary" />
+          <h1 className="text-2xl font-bold font-headline">EduReach</h1>
         </div>
       </SidebarHeader>
       <Separator />
@@ -61,7 +62,7 @@ export function AppSidebar() {
               <Link href={item.href} passHref>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                 >
                   <div>

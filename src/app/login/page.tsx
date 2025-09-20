@@ -14,45 +14,69 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Home } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="absolute left-4 top-4">
-        <Button variant="ghost" asChild>
-          <Link href="/dashboard">
-            <Home className="mr-2" />
-            EduReach
-          </Link>
-        </Button>
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+      <div className="flex items-center justify-center p-6 lg:p-10">
+        <div className="mx-auto w-full max-w-md space-y-6">
+          <div className="space-y-2 text-center">
+            <Home className="mx-auto h-8 w-8 text-primary" />
+            <h1 className="text-3xl font-bold font-headline">Welcome to EduReach</h1>
+            <p className="text-muted-foreground">
+              Enter your credentials to access your account.
+            </p>
+          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-2xl">Login</CardTitle>
+              <CardDescription>
+                Enter your email below to login to your account.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" placeholder="m@example.com" required />
+              </div>
+              <div className="grid gap-2">
+                <div className="flex items-center">
+                  <Label htmlFor="password">Password</Label>
+                  <Link
+                    href="#"
+                    className="ml-auto inline-block text-sm underline"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
+                <Input id="password" type="password" required />
+              </div>
+            </CardContent>
+            <CardFooter className="flex-col gap-4">
+              <Button asChild className="w-full">
+                <Link href="/dashboard">Sign in</Link>
+              </Button>
+              <div className="mt-4 text-center text-sm">
+                Don&apos;t have an account?{' '}
+                <Link href="#" className="underline">
+                  Sign up
+                </Link>
+              </div>
+            </CardFooter>
+          </Card>
+        </div>
       </div>
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold font-headline">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
-          </div>
-        </CardContent>
-        <CardFooter className="flex-col gap-4">
-          <Button className="w-full">Sign in</Button>
-          <div className="text-center text-sm">
-            Don&apos;t have an account?{' '}
-            <Link href="#" className="underline">
-              Sign up
-            </Link>
-          </div>
-        </CardFooter>
-      </Card>
+      <div className="hidden bg-muted lg:block">
+        <Image
+          src="https://picsum.photos/seed/login-page/1200/1800"
+          alt="Image"
+          width="1200"
+          height="1800"
+          className="h-full w-full object-cover dark:brightness-[0.3]"
+          data-ai-hint="classroom students"
+        />
+      </div>
     </div>
   );
 }
