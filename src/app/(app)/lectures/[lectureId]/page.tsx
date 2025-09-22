@@ -3,7 +3,7 @@
 
 import { notFound } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Mic, Video } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,7 @@ export default function LectureDetailPage({
   const lecture = ALL_LECTURES.find((l) => l.id === resolvedParams.lectureId);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isHandRaised, setIsHandRaised] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -62,6 +63,14 @@ export default function LectureDetailPage({
     toast({
       title: 'Download Started',
       description: `Downloading ${fileName}...`,
+    });
+  };
+
+  const toggleRaiseHand = () => {
+    setIsHandRaised(!isHandRaised);
+    toast({
+      title: isHandRaised ? 'Hand Lowered' : 'Hand Raised',
+      description: isHandRaised ? 'You have lowered your hand.' : 'The lecturer has been notified.',
     });
   };
 
@@ -112,6 +121,15 @@ export default function LectureDetailPage({
                     </AlertDescription>
                   </Alert>
                 )}
+                 <div className="flex justify-center gap-4">
+                    <Button
+                        onClick={toggleRaiseHand}
+                        variant={isHandRaised ? 'default' : 'outline'}
+                        size="lg"
+                    >
+                        <Hand className="mr-2" /> {isHandRaised ? 'Lower Hand' : 'Raise Hand'}
+                    </Button>
+                </div>
               </div>
             ) : (
               <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
