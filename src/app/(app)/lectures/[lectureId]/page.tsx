@@ -1,3 +1,4 @@
+
 'use client';
 
 import { notFound } from 'next/navigation';
@@ -7,7 +8,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, use } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -16,7 +17,8 @@ export default function LectureDetailPage({
 }: {
   params: { lectureId: string };
 }) {
-  const lecture = ALL_LECTURES.find((l) => l.id === params.lectureId);
+  const resolvedParams = use(params);
+  const lecture = ALL_LECTURES.find((l) => l.id === resolvedParams.lectureId);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const { toast } = useToast();
@@ -43,7 +45,6 @@ export default function LectureDetailPage({
       getCameraPermission();
     }
   }, [lecture?.isLive, toast]);
-
 
   if (!lecture) {
     notFound();
@@ -117,7 +118,7 @@ export default function LectureDetailPage({
           <CardDescription>
             Download materials to study even without an internet connection.
           </CardDescription>
-        </CardHeader>
+        </Header>
         <CardContent className="flex flex-col sm:flex-row gap-4">
             <Button variant="outline">
                 <Download className="mr-2" />
