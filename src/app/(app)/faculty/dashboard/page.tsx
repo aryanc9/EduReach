@@ -48,11 +48,8 @@ export default function FacultyDashboardPage() {
 
     // Prevent starting a new live session if one is already active
     if (isAlreadyLive && !isTogglingCurrentLiveLecture) {
-        toast({
-            variant: 'destructive',
-            title: 'Another lecture is already live',
-            description: 'Please end the current live session before starting a new one.',
-        });
+        // The toast is now handled in handleGoLiveClick to prevent render-cycle errors.
+        // This check is a safeguard.
         return;
     }
     
@@ -166,7 +163,11 @@ export default function FacultyDashboardPage() {
                          <Button
                             variant={lecture.isLive ? 'destructive' : 'outline'}
                             size="sm"
-                            onClick={() => handleGoLiveClick(lecture.id)}
+                            onClick={() => {
+                                if (liveLecture && !lecture.isLive) {
+                                    handleGoLiveClick(lecture.id);
+                                }
+                            }}
                             disabled={!!liveLecture && !lecture.isLive}
                           >
                            {lecture.isLive ? 'End Session' : 'Go Live'}
