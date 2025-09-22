@@ -3,7 +3,7 @@
 
 import { notFound } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,18 +24,19 @@ export default function LectureDetailPage({
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isHandRaised, setIsHandRaised] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(true);
+  const [isMicOn, setIsMicOn] = useState(true);
   const { toast } = useToast();
 
   const getCameraStream = async () => {
     try {
-      const cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
-      setStream(cameraStream);
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      setStream(mediaStream);
       setHasCameraPermission(true);
       if (videoRef.current) {
-        videoRef.current.srcObject = cameraStream;
+        videoRef.current.srcObject = mediaStream;
       }
     } catch (error) {
-      console.error('Error accessing camera:', error);
+      console.error('Error accessing media devices:', error);
       setHasCameraPermission(false);
       setStream(null);
       if (videoRef.current) {
@@ -43,8 +44,8 @@ export default function LectureDetailPage({
       }
       toast({
         variant: 'destructive',
-        title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings to join the live session.',
+        title: 'Media Access Denied',
+        description: 'Please enable camera and microphone permissions in your browser settings to join the live session.',
       });
     }
   };
@@ -110,6 +111,18 @@ export default function LectureDetailPage({
     })
   }
 
+  const toggleMic = () => {
+    if (stream) {
+        stream.getAudioTracks().forEach(track => {
+            track.enabled = !isMicOn;
+        });
+        setIsMicOn(!isMicOn);
+        toast({
+            title: !isMicOn ? 'Microphone On' : 'Microphone Off',
+        })
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -142,7 +155,7 @@ export default function LectureDetailPage({
             {lecture.isLive ? 'Live Session' : 'Lecture Recording'}
           </CardTitle>
           <CardDescription>
-            {lecture.isLive ? 'You have joined the live session. Your camera is now active.' : 'Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.'}
+            {lecture.isLive ? 'You have joined the live session. Your camera and microphone are now active.' : 'Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -158,13 +171,21 @@ export default function LectureDetailPage({
                 </div>
                 {hasCameraPermission === false && (
                   <Alert variant="destructive">
-                    <AlertTitle>Camera Access Required</AlertTitle>
+                    <AlertTitle>Camera & Mic Access Required</AlertTitle>
                     <AlertDescription>
-                      Please allow camera access in your browser settings to participate in the live session.
+                      Please allow camera and microphone access in your browser settings to participate in the live session.
                     </AlertDescription>
                   </Alert>
                 )}
-                 <div className="flex justify-center gap-4">
+                 <div className="flex justify-center gap-4 flex-wrap">
+                    <Button
+                        onClick={toggleMic}
+                        variant={isMicOn ? 'outline' : 'destructive'}
+                        size="lg"
+                    >
+                        {isMicOn ? <Mic className="mr-2"/> : <MicOff className="mr-2"/>}
+                        {isMicOn ? 'Mute Mic' : 'Unmute Mic'}
+                    </Button>
                     <Button
                         onClick={toggleCamera}
                         variant={isCameraOn ? 'outline' : 'destructive'}
