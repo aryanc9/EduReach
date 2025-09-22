@@ -118,7 +118,7 @@ export default function LectureDetailPage({
           <CardDescription>
             Download materials to study even without an internet connection.
           </CardDescription>
-        </Header>
+        </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-4">
             <Button variant="outline">
                 <Download className="mr-2" />
