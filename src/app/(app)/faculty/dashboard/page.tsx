@@ -30,29 +30,17 @@ export default function FacultyDashboardPage() {
   const liveLecture = lectures.find(l => l.isLive);
 
   const handleGoLiveClick = (lectureId: string) => {
-    const lectureIsLive = lectures.some(l => l.isLive && l.id === lectureId);
-    if (liveLecture && !lectureIsLive) {
+    // This function now only shows the toast. The AlertDialog handles its own visibility.
+    if (liveLecture && liveLecture.id !== lectureId) {
         toast({
             variant: 'destructive',
             title: 'Another lecture is already live',
             description: 'Please end the current live session before starting a new one.',
         });
     }
-    // The AlertDialog will handle the confirmation and the actual toggling.
-    // No toast is needed here as the dialog will open.
   }
 
   const toggleLiveStatus = (lectureId: string) => {
-    const isAlreadyLive = !!liveLecture;
-    const isTogglingCurrentLiveLecture = isAlreadyLive && liveLecture.id === lectureId;
-
-    // Prevent starting a new live session if one is already active
-    if (isAlreadyLive && !isTogglingCurrentLiveLecture) {
-        // The toast is now handled in handleGoLiveClick to prevent render-cycle errors.
-        // This check is a safeguard.
-        return;
-    }
-    
     setLectures(prevLectures =>
       prevLectures.map(l => {
         if (l.id === lectureId) {
@@ -164,10 +152,15 @@ export default function FacultyDashboardPage() {
                             variant={lecture.isLive ? 'destructive' : 'outline'}
                             size="sm"
                             onClick={() => {
+                                // This onClick now only triggers the toast for the disabled case,
+                                // which is a valid event handler.
                                 if (liveLecture && !lecture.isLive) {
                                     handleGoLiveClick(lecture.id);
                                 }
                             }}
+                            // The button is disabled, but the AlertDialog trigger still needs to work
+                            // without causing a render-time toast.
+                            // We disable the button visually and functionally if another lecture is live.
                             disabled={!!liveLecture && !lecture.isLive}
                           >
                            {lecture.isLive ? 'End Session' : 'Go Live'}
