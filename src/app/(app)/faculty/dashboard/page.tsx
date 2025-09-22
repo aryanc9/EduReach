@@ -38,8 +38,7 @@ export default function FacultyDashboardPage() {
         });
         return;
     }
-    // AlertDialog will open via the trigger, and the action will call toggleLiveStatus.
-    // No direct action is needed here other than the warning toast.
+    // The AlertDialog will handle the confirmation and the actual toggling.
   }
 
   const toggleLiveStatus = (lectureId: string) => {
