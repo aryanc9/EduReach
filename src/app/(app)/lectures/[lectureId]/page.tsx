@@ -3,7 +3,7 @@
 
 import { notFound } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,32 +20,61 @@ export default function LectureDetailPage({
   const resolvedParams = use(params);
   const lecture = ALL_LECTURES.find((l) => l.id === resolvedParams.lectureId);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isHandRaised, setIsHandRaised] = useState(false);
+  const [isCameraOn, setIsCameraOn] = useState(true);
   const { toast } = useToast();
 
+  const getCameraStream = async () => {
+    try {
+      const cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      setStream(cameraStream);
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = cameraStream;
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      setStream(null);
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Camera Access Denied',
+        description: 'Please enable camera permissions in your browser settings to join the live session.',
+      });
+    }
+  };
+
+  const stopCameraStream = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+    }
+  };
+  
   useEffect(() => {
     if (lecture?.isLive) {
-      const getCameraPermission = async () => {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          setHasCameraPermission(true);
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-          }
-        } catch (error) {
-          console.error('Error accessing camera:', error);
-          setHasCameraPermission(false);
-          toast({
-            variant: 'destructive',
-            title: 'Camera Access Denied',
-            description: 'Please enable camera permissions in your browser settings to join the live session.',
-          });
-        }
-      };
-      getCameraPermission();
+      if (isCameraOn) {
+        getCameraStream();
+      } else {
+        stopCameraStream();
+      }
     }
-  }, [lecture?.isLive, toast]);
+    
+    return () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lecture?.isLive, isCameraOn]);
 
   if (!lecture) {
     notFound();
@@ -73,6 +102,13 @@ export default function LectureDetailPage({
       description: isHandRaised ? 'You have lowered your hand.' : 'The lecturer has been notified.',
     });
   };
+
+  const toggleCamera = () => {
+    setIsCameraOn(!isCameraOn);
+    toast({
+        title: !isCameraOn ? 'Camera On' : 'Camera Off',
+    })
+  }
 
   return (
     <div className="space-y-8">
@@ -112,7 +148,14 @@ export default function LectureDetailPage({
         <CardContent>
             {lecture.isLive ? (
               <div className="space-y-4">
-                <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary border" autoPlay muted playsInline />
+                <div className="relative">
+                    <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary border" autoPlay muted playsInline />
+                    {!isCameraOn && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-secondary rounded-md">
+                            <CameraOff className="h-16 w-16 text-secondary-foreground opacity-50" />
+                        </div>
+                    )}
+                </div>
                 {hasCameraPermission === false && (
                   <Alert variant="destructive">
                     <AlertTitle>Camera Access Required</AlertTitle>
@@ -122,6 +165,14 @@ export default function LectureDetailPage({
                   </Alert>
                 )}
                  <div className="flex justify-center gap-4">
+                    <Button
+                        onClick={toggleCamera}
+                        variant={isCameraOn ? 'outline' : 'destructive'}
+                        size="lg"
+                    >
+                        {isCameraOn ? <Camera className="mr-2"/> : <CameraOff className="mr-2"/>}
+                        {isCameraOn ? 'Turn Camera Off' : 'Turn Camera On'}
+                    </Button>
                     <Button
                         onClick={toggleRaiseHand}
                         variant={isHandRaised ? 'default' : 'outline'}
