@@ -16,15 +16,21 @@ import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
   const liveLecture = ALL_LECTURES.find((lecture) => lecture.isLive);
   const recentLectures = ALL_LECTURES.filter((l) => !l.isLive).slice(0, 2);
   const [pollVoted, setPollVoted] = useState(false);
   const [selectedPollOption, setSelectedPollOption] = useState('option-one');
+  const { toast } = useToast();
 
   const handleVote = () => {
     setPollVoted(true);
+    toast({
+        title: "Vote Submitted!",
+        description: "Thank you for your feedback."
+    })
   };
 
   return (
