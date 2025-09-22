@@ -46,23 +46,16 @@ export default function FacultyDashboardPage() {
     setLectures(prevLectures =>
       prevLectures.map(l => {
         if (l.id === lectureId) {
-            // Check for another live lecture again, just in case state changes.
-            const otherLectureLive = prevLectures.some(p => p.isLive && p.id !== lectureId);
-            if (!l.isLive && otherLectureLive) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Another lecture is already live',
-                    description: 'Please end the current live session before starting a new one.',
-                });
-                return l; // Return unmodified lecture
-            }
-
             const wasLive = l.isLive;
             toast({
                 title: wasLive ? 'Session Ended' : 'Lecture is Now Live!',
                 description: wasLive ? `${l.title} has ended.` : `${l.title} is now live for students to join.`,
             });
           return { ...l, isLive: !l.isLive };
+        }
+        // End other live lectures if a new one is starting
+        if (l.isLive && l.id !== lectureId) {
+            return { ...l, isLive: false };
         }
         return l;
       })
@@ -95,9 +88,27 @@ export default function FacultyDashboardPage() {
                         Join Session <ArrowRight className="ml-2"/>
                       </Link>
                   </Button>
-                  <Button variant="destructive" onClick={() => toggleLiveStatus(liveLecture.id)}>
-                      End Session
-                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive">
+                          End Session
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure you want to end this session?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will end the live session for all participants.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => toggleLiveStatus(liveLecture.id)}>
+                          Continue
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
               </CardFooter>
           </Card>
       )}
