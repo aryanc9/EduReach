@@ -1,6 +1,6 @@
-# EduReach - Virtual Classroom
+# EduTech - Virtual Classroom
 
-EduReach is a modern virtual classroom application designed for low-bandwidth environments. It provides a platform for live lectures, course management, and AI-powered learning assistance, inspired by tools like Google Meet but optimized for accessibility.
+EduTech is a modern virtual classroom application designed for low-bandwidth environments. It provides a platform for live lectures, course management, and AI-powered learning assistance, inspired by tools like Google Meet but optimized for accessibility.
 
 This project was bootstrapped with [Firebase Studio](https://firebase.google.com/studio).
 
