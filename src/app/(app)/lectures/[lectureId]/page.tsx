@@ -3,7 +3,7 @@
 
 import { notFound, useRouter } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff, PhoneOff } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff, PhoneOff, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,16 @@ import { Badge } from '@/components/ui/badge';
 import { useEffect, useRef, useState, use } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function LectureDetailPage({
   params,
@@ -27,6 +37,8 @@ export default function LectureDetailPage({
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [isMicOn, setIsMicOn] = useState(true);
   const { toast } = useToast();
+  const [videoQuality, setVideoQuality] = useState('480p');
+
 
   const getCameraStream = async () => {
     try {
@@ -135,6 +147,11 @@ export default function LectureDetailPage({
     });
   }
 
+  const getQualityLabel = (quality: string) => {
+    if (quality === 'audio') return 'Audio Only';
+    return `${quality}`;
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -226,16 +243,32 @@ export default function LectureDetailPage({
               Lecture Recording
             </CardTitle>
             <CardDescription>
-              Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.
+              Playback of the recorded lecture. Select a quality setting to save bandwidth.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
                 <div className="text-center text-secondary-foreground">
                     <Film className="h-16 w-16 mx-auto opacity-50"/>
-                    <p className="mt-2 font-semibold">Video player placeholder</p>
+                    <p className="mt-2 font-semibold">Playing at {getQualityLabel(videoQuality)} quality</p>
                     <p className="text-sm text-muted-foreground">Optimized for low bandwidth</p>
                 </div>
+            </div>
+            <div className="mt-4 flex justify-end">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline"><Settings className="mr-2" /> Video Quality</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>Playback Quality</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuRadioGroup value={videoQuality} onValueChange={setVideoQuality}>
+                    <DropdownMenuRadioItem value="720p">High (720p)</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="480p">Standard (480p)</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="audio">Audio Only</DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </CardContent>
         </Card>
@@ -263,3 +296,5 @@ export default function LectureDetailPage({
     </div>
   );
 }
+
+    
