@@ -30,7 +30,24 @@ export default function FacultyDashboardPage() {
   const liveLecture = lectures.find(l => l.isLive);
 
   const handleGoLiveClick = (lectureId: string) => {
-    if (liveLecture && liveLecture.id !== lectureId) {
+    const lectureIsLive = lectures.some(l => l.isLive && l.id === lectureId);
+    if (liveLecture && !lectureIsLive) {
+        toast({
+            variant: 'destructive',
+            title: 'Another lecture is already live',
+            description: 'Please end the current live session before starting a new one.',
+        });
+    }
+    // The AlertDialog will handle the confirmation and the actual toggling.
+    // No toast is needed here as the dialog will open.
+  }
+
+  const toggleLiveStatus = (lectureId: string) => {
+    const isAlreadyLive = !!liveLecture;
+    const isTogglingCurrentLiveLecture = isAlreadyLive && liveLecture.id === lectureId;
+
+    // Prevent starting a new live session if one is already active
+    if (isAlreadyLive && !isTogglingCurrentLiveLecture) {
         toast({
             variant: 'destructive',
             title: 'Another lecture is already live',
@@ -38,10 +55,7 @@ export default function FacultyDashboardPage() {
         });
         return;
     }
-    // The AlertDialog will handle the confirmation and the actual toggling.
-  }
-
-  const toggleLiveStatus = (lectureId: string) => {
+    
     setLectures(prevLectures =>
       prevLectures.map(l => {
         if (l.id === lectureId) {
@@ -51,10 +65,6 @@ export default function FacultyDashboardPage() {
                 description: wasLive ? `${l.title} has ended.` : `${l.title} is now live for students to join.`,
             });
           return { ...l, isLive: !l.isLive };
-        }
-        // End other live lectures if a new one is starting
-        if (l.isLive && l.id !== lectureId) {
-            return { ...l, isLive: false };
         }
         return l;
       })
@@ -157,7 +167,7 @@ export default function FacultyDashboardPage() {
                             variant={lecture.isLive ? 'destructive' : 'outline'}
                             size="sm"
                             onClick={() => handleGoLiveClick(lecture.id)}
-                            disabled={!!liveLecture && !lecture.isLive && liveLecture.id !== lecture.id}
+                            disabled={!!liveLecture && !lecture.isLive}
                           >
                            {lecture.isLive ? 'End Session' : 'Go Live'}
                           </Button>
