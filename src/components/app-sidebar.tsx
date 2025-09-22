@@ -6,7 +6,8 @@ import {
   LayoutDashboard,
   PlaySquare,
   Sparkles,
-  GraduationCap
+  GraduationCap,
+  Users,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -43,6 +44,19 @@ const menuItems = [
   },
 ];
 
+const facultyMenuItems = [
+    {
+        href: '/faculty/dashboard',
+        label: 'Faculty Dashboard',
+        icon: Users,
+    },
+    {
+        href: '/faculty/schedule',
+        label: 'Schedule Lecture',
+        icon: Users,
+    }
+]
+
 export function AppSidebar() {
   const pathname = usePathname();
 
@@ -58,6 +72,26 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           {menuItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <Link href={item.href} passHref>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith(item.href)}
+                  tooltip={item.label}
+                >
+                  <div>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </div>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+        <Separator className='my-4' />
+        <p className="px-4 text-sm font-semibold text-muted-foreground mb-2">Faculty Zone</p>
+        <SidebarMenu>
+          {facultyMenuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} passHref>
                 <SidebarMenuButton
