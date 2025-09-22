@@ -1,10 +1,15 @@
+'use client';
+
 import { notFound } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Mic } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Mic, Video } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useEffect, useRef, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LectureDetailPage({
   params,
@@ -12,6 +17,33 @@ export default function LectureDetailPage({
   params: { lectureId: string };
 }) {
   const lecture = ALL_LECTURES.find((l) => l.id === params.lectureId);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (lecture?.isLive) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to join the live session.',
+          });
+        }
+      };
+      getCameraPermission();
+    }
+  }, [lecture?.isLive, toast]);
+
 
   if (!lecture) {
     notFound();
@@ -47,21 +79,35 @@ export default function LectureDetailPage({
       <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="font-headline flex items-center gap-2 text-2xl">
-            <Film />
+            <Video />
             {lecture.isLive ? 'Live Session' : 'Lecture Recording'}
           </CardTitle>
           <CardDescription>
-            {lecture.isLive ? 'The lecture is currently live. Join the audio stream below.' : 'Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.'}
+            {lecture.isLive ? 'You have joined the live session. Your camera is now active.' : 'Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
-                <div className="text-center text-secondary-foreground">
-                    <Film className="h-16 w-16 mx-auto opacity-50"/>
-                    <p className="mt-2 font-semibold">{lecture.isLive ? "Live stream placeholder" : "Video player placeholder"}</p>
-                    <p className="text-sm text-muted-foreground">Optimized for low bandwidth</p>
-                </div>
-            </div>
+            {lecture.isLive ? (
+              <div className="space-y-4">
+                <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary border" autoPlay muted playsInline />
+                {hasCameraPermission === false && (
+                  <Alert variant="destructive">
+                    <AlertTitle>Camera Access Required</AlertTitle>
+                    <AlertDescription>
+                      Please allow camera access in your browser settings to participate in the live session.
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            ) : (
+              <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
+                  <div className="text-center text-secondary-foreground">
+                      <Film className="h-16 w-16 mx-auto opacity-50"/>
+                      <p className="mt-2 font-semibold">Video player placeholder</p>
+                      <p className="text-sm text-muted-foreground">Optimized for low bandwidth</p>
+                  </div>
+              </div>
+            )}
         </CardContent>
       </Card>
       
