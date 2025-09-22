@@ -63,20 +63,14 @@ export default function LectureDetailPage({
   
   useEffect(() => {
     if (lecture?.isLive) {
-      if (isCameraOn) {
-        getCameraStream();
-      } else {
-        stopCameraStream();
-      }
+      getCameraStream();
     }
     
     return () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-        }
+      stopCameraStream();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lecture?.isLive, isCameraOn]);
+  }, [lecture?.isLive]);
 
   if (!lecture) {
     notFound();
@@ -106,11 +100,16 @@ export default function LectureDetailPage({
   };
 
   const toggleCamera = () => {
-    setIsCameraOn(!isCameraOn);
-    toast({
+    if (stream) {
+      stream.getVideoTracks().forEach(track => {
+        track.enabled = !isCameraOn;
+      });
+      setIsCameraOn(!isCameraOn);
+      toast({
         title: !isCameraOn ? 'Camera On' : 'Camera Off',
-    })
-  }
+      });
+    }
+  };
 
   const toggleMic = () => {
     if (stream) {
