@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -31,6 +32,11 @@ const menuItems = [
     href: '/courses',
     label: 'Courses',
     icon: BookOpen,
+  },
+  {
+    href: '/all-recordings',
+    label: 'All Recordings',
+    icon: PlaySquare,
   },
   {
     href: '/ai-tools',
