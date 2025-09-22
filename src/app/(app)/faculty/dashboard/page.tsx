@@ -31,19 +31,6 @@ export default function FacultyDashboardPage() {
 
   const handleGoLiveClick = (lectureId: string) => {
     if (liveLecture && liveLecture.id !== lectureId) {
-      toast({
-          variant: 'destructive',
-          title: 'Another lecture is already live',
-          description: 'Please end the current live session before starting a new one.',
-      });
-      return;
-    }
-    // If no other lecture is live, the AlertDialog will open and `toggleLiveStatus` will be called from there.
-  }
-
-  const toggleLiveStatus = (lectureId: string) => {
-    // This check is slightly redundant if `handleGoLiveClick` is used, but good for safety.
-    if (liveLecture && liveLecture.id !== lectureId) {
         toast({
             variant: 'destructive',
             title: 'Another lecture is already live',
@@ -51,10 +38,25 @@ export default function FacultyDashboardPage() {
         });
         return;
     }
+    // AlertDialog will open via the trigger, and the action will call toggleLiveStatus.
+    // No direct action is needed here other than the warning toast.
+  }
 
+  const toggleLiveStatus = (lectureId: string) => {
     setLectures(prevLectures =>
       prevLectures.map(l => {
         if (l.id === lectureId) {
+            // Check for another live lecture again, just in case state changes.
+            const otherLectureLive = prevLectures.some(p => p.isLive && p.id !== lectureId);
+            if (!l.isLive && otherLectureLive) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Another lecture is already live',
+                    description: 'Please end the current live session before starting a new one.',
+                });
+                return l; // Return unmodified lecture
+            }
+
             const wasLive = l.isLive;
             toast({
                 title: wasLive ? 'Session Ended' : 'Lecture is Now Live!',
@@ -144,11 +146,7 @@ export default function FacultyDashboardPage() {
                          <Button
                             variant={lecture.isLive ? 'destructive' : 'outline'}
                             size="sm"
-                            onClick={() => {
-                                if (!!liveLecture && !lecture.isLive) {
-                                    handleGoLiveClick(lecture.id);
-                                }
-                            }}
+                            onClick={() => handleGoLiveClick(lecture.id)}
                             disabled={!!liveLecture && !lecture.isLive && liveLecture.id !== lecture.id}
                           >
                            {lecture.isLive ? 'End Session' : 'Go Live'}
