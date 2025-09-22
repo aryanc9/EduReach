@@ -1,9 +1,9 @@
 
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff, PhoneOff } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,7 @@ export default function LectureDetailPage({
   params: { lectureId: string };
 }) {
   const resolvedParams = use(params);
+  const router = useRouter();
   const lecture = ALL_LECTURES.find((l) => l.id === resolvedParams.lectureId);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -123,6 +124,18 @@ export default function LectureDetailPage({
     }
   }
 
+  const handleEndCall = () => {
+    stopCameraStream();
+    if(course) {
+      router.push(`/courses/${course.id}`);
+    } else {
+      router.push('/dashboard');
+    }
+    toast({
+      title: "You left the session."
+    });
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -148,72 +161,86 @@ export default function LectureDetailPage({
         </div>
       </div>
       
-      <Card className="overflow-hidden">
-        <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2 text-2xl">
-            <Video />
-            {lecture.isLive ? 'Live Session' : 'Lecture Recording'}
-          </CardTitle>
-          <CardDescription>
-            {lecture.isLive ? 'You have joined the live session. Your camera and microphone are now active.' : 'Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            {lecture.isLive ? (
-              <div className="space-y-4">
-                <div className="relative">
-                    <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary border" autoPlay muted playsInline />
-                    {!isCameraOn && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-secondary rounded-md">
-                            <CameraOff className="h-16 w-16 text-secondary-foreground opacity-50" />
-                        </div>
-                    )}
-                </div>
-                {hasCameraPermission === false && (
+      {lecture.isLive ? (
+        <Card className="overflow-hidden">
+          <CardContent className="p-0">
+              <div className="relative aspect-video bg-black flex items-center justify-center">
+                  <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                  {!isCameraOn && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-secondary rounded-md">
+                          <CameraOff className="h-16 w-16 text-secondary-foreground opacity-50" />
+                          <p className="mt-2 text-secondary-foreground">Your camera is off</p>
+                      </div>
+                  )}
+                   <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-card/50 backdrop-blur-sm p-3 rounded-xl flex justify-center gap-3">
+                      <Button
+                          onClick={toggleMic}
+                          variant={isMicOn ? 'outline' : 'destructive'}
+                          size="icon"
+                          className="rounded-full w-14 h-14"
+                      >
+                          {isMicOn ? <Mic /> : <MicOff />}
+                      </Button>
+                      <Button
+                          onClick={toggleCamera}
+                          variant={isCameraOn ? 'outline' : 'destructive'}
+                          size="icon"
+                          className="rounded-full w-14 h-14"
+                      >
+                          {isCameraOn ? <Camera /> : <CameraOff />}
+                      </Button>
+                      <Button
+                          onClick={toggleRaiseHand}
+                          variant={isHandRaised ? 'default' : 'outline'}
+                          size="icon"
+                          className="rounded-full w-14 h-14"
+                      >
+                          <Hand />
+                      </Button>
+                      <Button
+                          onClick={handleEndCall}
+                          variant="destructive"
+                          size="icon"
+                          className="rounded-full w-14 h-14"
+                      >
+                          <PhoneOff />
+                      </Button>
+                  </div>
+              </div>
+              {hasCameraPermission === false && (
+                <div className="p-4">
                   <Alert variant="destructive">
                     <AlertTitle>Camera & Mic Access Required</AlertTitle>
                     <AlertDescription>
                       Please allow camera and microphone access in your browser settings to participate in the live session.
                     </AlertDescription>
                   </Alert>
-                )}
-                 <div className="flex justify-center gap-4 flex-wrap">
-                    <Button
-                        onClick={toggleMic}
-                        variant={isMicOn ? 'outline' : 'destructive'}
-                        size="lg"
-                    >
-                        {isMicOn ? <Mic className="mr-2"/> : <MicOff className="mr-2"/>}
-                        {isMicOn ? 'Mute Mic' : 'Unmute Mic'}
-                    </Button>
-                    <Button
-                        onClick={toggleCamera}
-                        variant={isCameraOn ? 'outline' : 'destructive'}
-                        size="lg"
-                    >
-                        {isCameraOn ? <Camera className="mr-2"/> : <CameraOff className="mr-2"/>}
-                        {isCameraOn ? 'Turn Camera Off' : 'Turn Camera On'}
-                    </Button>
-                    <Button
-                        onClick={toggleRaiseHand}
-                        variant={isHandRaised ? 'default' : 'outline'}
-                        size="lg"
-                    >
-                        <Hand className="mr-2" /> {isHandRaised ? 'Lower Hand' : 'Raise Hand'}
-                    </Button>
                 </div>
-              </div>
-            ) : (
-              <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
-                  <div className="text-center text-secondary-foreground">
-                      <Film className="h-16 w-16 mx-auto opacity-50"/>
-                      <p className="mt-2 font-semibold">Video player placeholder</p>
-                      <p className="text-sm text-muted-foreground">Optimized for low bandwidth</p>
-                  </div>
-              </div>
-            )}
-        </CardContent>
-      </Card>
+              )}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="overflow-hidden">
+          <CardHeader>
+            <CardTitle className="font-headline flex items-center gap-2 text-2xl">
+              <Video />
+              Lecture Recording
+            </CardTitle>
+            <CardDescription>
+              Playback of the recorded lecture. Visuals are kept minimal to save bandwidth.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="aspect-video bg-secondary rounded-lg flex items-center justify-center border">
+                <div className="text-center text-secondary-foreground">
+                    <Film className="h-16 w-16 mx-auto opacity-50"/>
+                    <p className="mt-2 font-semibold">Video player placeholder</p>
+                    <p className="text-sm text-muted-foreground">Optimized for low bandwidth</p>
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
       
       <Card>
         <CardHeader>
@@ -236,4 +263,5 @@ export default function LectureDetailPage({
 
     </div>
   );
-}
+
+    
