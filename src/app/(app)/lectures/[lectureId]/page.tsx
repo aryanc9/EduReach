@@ -52,6 +52,19 @@ export default function LectureDetailPage({
 
   const course = COURSES.find(c => c.id === lecture.courseId);
 
+  const handleDownload = (fileUrl: string, fileName: string) => {
+    const link = document.createElement('a');
+    link.href = fileUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({
+      title: 'Download Started',
+      description: `Downloading ${fileName}...`,
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -120,11 +133,11 @@ export default function LectureDetailPage({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-4">
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => handleDownload('/placeholder-audio.mp3', `${lecture.title}.mp3`)}>
                 <Download className="mr-2" />
                 Download Audio (MP3)
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => handleDownload('/placeholder-slides.pdf', `${lecture.title}.pdf`)}>
                 <FileText className="mr-2" />
                 Download Slides (PDF)
             </Button>

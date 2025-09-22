@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -13,10 +15,17 @@ import { ArrowRight, BookOpen, Mic, PlaySquare, Vote } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { useState } from 'react';
 
 export default function DashboardPage() {
   const liveLecture = ALL_LECTURES.find((lecture) => lecture.isLive);
   const recentLectures = ALL_LECTURES.filter((l) => !l.isLive).slice(0, 2);
+  const [pollVoted, setPollVoted] = useState(false);
+  const [selectedPollOption, setSelectedPollOption] = useState('option-one');
+
+  const handleVote = () => {
+    setPollVoted(true);
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -76,23 +85,33 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <RadioGroup defaultValue="option-one" className="gap-4">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="option-one" id="option-one" />
-                <Label htmlFor="option-one">Advanced AI Concepts</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="option-two" id="option-two" />
-                <Label htmlFor="option-two">Practical VLSI Labs</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="option-three" id="option-three" />
-                <Label htmlFor="option-three">Renewable Energy Case Studies</Label>
-              </div>
-            </RadioGroup>
+            {pollVoted ? (
+              <p className="text-center font-medium text-primary">Thank you for voting!</p>
+            ) : (
+              <RadioGroup
+                defaultValue={selectedPollOption}
+                onValueChange={setSelectedPollOption}
+                className="gap-4"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="option-one" id="option-one" />
+                  <Label htmlFor="option-one">Advanced AI Concepts</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="option-two" id="option-two" />
+                  <Label htmlFor="option-two">Practical VLSI Labs</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="option-three" id="option-three" />
+                  <Label htmlFor="option-three">Renewable Energy Case Studies</Label>
+                </div>
+              </RadioGroup>
+            )}
           </CardContent>
           <CardFooter>
-            <Button variant="outline">Submit Vote</Button>
+            <Button variant="outline" onClick={handleVote} disabled={pollVoted}>
+              Submit Vote
+            </Button>
           </CardFooter>
         </Card>
       </div>
