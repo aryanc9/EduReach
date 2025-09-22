@@ -29,8 +29,20 @@ export default function FacultyDashboardPage() {
 
   const liveLecture = lectures.find(l => l.isLive);
 
+  const handleGoLiveClick = (lectureId: string) => {
+    if (liveLecture && liveLecture.id !== lectureId) {
+      toast({
+          variant: 'destructive',
+          title: 'Another lecture is already live',
+          description: 'Please end the current live session before starting a new one.',
+      });
+      return;
+    }
+    // If no other lecture is live, the AlertDialog will open and `toggleLiveStatus` will be called from there.
+  }
+
   const toggleLiveStatus = (lectureId: string) => {
-    // If there is already a live lecture that is not this one, prevent starting another.
+    // This check is slightly redundant if `handleGoLiveClick` is used, but good for safety.
     if (liveLecture && liveLecture.id !== lectureId) {
         toast({
             variant: 'destructive',
@@ -129,10 +141,15 @@ export default function FacultyDashboardPage() {
                   <TableCell className="text-right">
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                         <Button 
+                         <Button
                             variant={lecture.isLive ? 'destructive' : 'outline'}
                             size="sm"
-                            disabled={!!liveLecture && !lecture.isLive}
+                            onClick={() => {
+                                if (!!liveLecture && !lecture.isLive) {
+                                    handleGoLiveClick(lecture.id);
+                                }
+                            }}
+                            disabled={!!liveLecture && !lecture.isLive && liveLecture.id !== lecture.id}
                           >
                            {lecture.isLive ? 'End Session' : 'Go Live'}
                           </Button>
