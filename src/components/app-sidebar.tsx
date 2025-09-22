@@ -33,11 +33,6 @@ const menuItems = [
     icon: BookOpen,
   },
   {
-    href: '/recordings',
-    label: 'Recordings',
-    icon: PlaySquare,
-  },
-  {
     href: '/ai-tools',
     label: 'AI Tools',
     icon: Sparkles,
