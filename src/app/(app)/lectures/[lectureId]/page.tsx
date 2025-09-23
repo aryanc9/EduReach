@@ -3,7 +3,7 @@
 
 import { notFound, useRouter } from 'next/navigation';
 import { ALL_LECTURES, COURSES } from '@/lib/data';
-import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff, PhoneOff, Settings } from 'lucide-react';
+import { ArrowLeft, Download, FileText, Film, Hand, Mic, Video, Camera, CameraOff, MicOff, PhoneOff, Settings, MessageSquare, PanelRightOpen, PanelRightClose } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LiveChat } from '@/components/live-chat';
 
 export default function LectureDetailPage({
   params,
@@ -38,6 +39,7 @@ export default function LectureDetailPage({
   const [isMicOn, setIsMicOn] = useState(true);
   const { toast } = useToast();
   const [videoQuality, setVideoQuality] = useState('480p');
+  const [isChatOpen, setIsChatOpen] = useState(true);
 
 
   const getCameraStream = async () => {
@@ -178,63 +180,77 @@ export default function LectureDetailPage({
       </div>
       
       {lecture.isLive ? (
-        <Card className="overflow-hidden">
-          <CardContent className="p-0">
-              <div className="relative aspect-video bg-black flex items-center justify-center">
-                  <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                  {!isCameraOn && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-secondary rounded-md">
-                          <CameraOff className="h-16 w-16 text-secondary-foreground opacity-50" />
-                          <p className="mt-2 text-secondary-foreground">Your camera is off</p>
-                      </div>
-                  )}
-                   <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-card/50 backdrop-blur-sm p-3 rounded-xl flex justify-center gap-3">
-                      <Button
-                          onClick={toggleMic}
-                          variant={isMicOn ? 'outline' : 'destructive'}
-                          size="icon"
-                          className="rounded-full w-14 h-14"
-                      >
-                          {isMicOn ? <Mic /> : <MicOff />}
-                      </Button>
-                      <Button
-                          onClick={toggleCamera}
-                          variant={isCameraOn ? 'outline' : 'destructive'}
-                          size="icon"
-                          className="rounded-full w-14 h-14"
-                      >
-                          {isCameraOn ? <Camera /> : <CameraOff />}
-                      </Button>
-                      <Button
-                          onClick={toggleRaiseHand}
-                          variant={isHandRaised ? 'default' : 'outline'}
-                          size="icon"
-                          className="rounded-full w-14 h-14"
-                      >
-                          <Hand />
-                      </Button>
-                      <Button
-                          onClick={handleEndCall}
-                          variant="destructive"
-                          size="icon"
-                          className="rounded-full w-14 h-14"
-                      >
-                          <PhoneOff />
-                      </Button>
-                  </div>
-              </div>
-              {hasCameraPermission === false && (
-                <div className="p-4">
-                  <Alert variant="destructive">
-                    <AlertTitle>Camera & Mic Access Required</AlertTitle>
-                    <AlertDescription>
-                      Please allow camera and microphone access in your browser settings to participate in the live session.
-                    </AlertDescription>
-                  </Alert>
+        <div className="flex gap-4">
+            <Card className="overflow-hidden flex-1">
+            <CardContent className="p-0">
+                <div className="relative aspect-video bg-black flex items-center justify-center">
+                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                    {!isCameraOn && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-secondary rounded-md">
+                            <CameraOff className="h-16 w-16 text-secondary-foreground opacity-50" />
+                            <p className="mt-2 text-secondary-foreground">Your camera is off</p>
+                        </div>
+                    )}
+                    <div className="absolute top-4 right-4 z-10">
+                        <Button
+                            onClick={() => setIsChatOpen(!isChatOpen)}
+                            variant="outline"
+                            size="icon"
+                            className="bg-card/50 hover:bg-card/80"
+                        >
+                            {isChatOpen ? <PanelRightClose /> : <PanelRightOpen />}
+                        </Button>
+                    </div>
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-card/50 backdrop-blur-sm p-3 rounded-xl flex justify-center gap-3">
+                        <Button
+                            onClick={toggleMic}
+                            variant={isMicOn ? 'outline' : 'destructive'}
+                            size="icon"
+                            className="rounded-full w-14 h-14"
+                        >
+                            {isMicOn ? <Mic /> : <MicOff />}
+                        </Button>
+                        <Button
+                            onClick={toggleCamera}
+                            variant={isCameraOn ? 'outline' : 'destructive'}
+                            size="icon"
+                            className="rounded-full w-14 h-14"
+                        >
+                            {isCameraOn ? <Camera /> : <CameraOff />}
+                        </Button>
+                        <Button
+                            onClick={toggleRaiseHand}
+                            variant={isHandRaised ? 'default' : 'outline'}
+                            size="icon"
+                            className="rounded-full w-14 h-14"
+                        >
+                            <Hand />
+                        </Button>
+                        <Button
+                            onClick={handleEndCall}
+                            variant="destructive"
+                            size="icon"
+                            className="rounded-full w-14 h-14"
+                        >
+                            <PhoneOff />
+                        </Button>
+                    </div>
                 </div>
-              )}
-          </CardContent>
-        </Card>
+                {hasCameraPermission === false && (
+                    <div className="p-4">
+                    <Alert variant="destructive">
+                        <AlertTitle>Camera & Mic Access Required</AlertTitle>
+                        <AlertDescription>
+                        Please allow camera and microphone access in your browser settings to participate in the live session.
+                        </AlertDescription>
+                    </Alert>
+                    </div>
+                )}
+            </CardContent>
+            </Card>
+            {isChatOpen && <LiveChat />}
+        </div>
+
       ) : (
         <Card className="overflow-hidden">
           <CardHeader>
@@ -296,5 +312,7 @@ export default function LectureDetailPage({
     </div>
   );
 }
+
+    
 
     
