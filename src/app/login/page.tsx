@@ -15,15 +15,28 @@ import { Label } from '@/components/ui/label';
 import { Home } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const router = useRouter();
+
+  const handleSignIn = () => {
+    if (email.toLowerCase() === 'faculty@gmail.com') {
+      router.push('/faculty/dashboard');
+    } else {
+      router.push('/dashboard');
+    }
+  };
+
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
       <div className="flex items-center justify-center p-6 lg:p-10">
         <div className="mx-auto w-full max-w-md space-y-6">
           <div className="space-y-2 text-center">
             <Home className="mx-auto h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold font-headline">Welcome to EduReach</h1>
+            <h1 className="text-3xl font-bold font-headline">Welcome to EduTech</h1>
             <p className="text-muted-foreground">
               Enter your credentials to access your account.
             </p>
@@ -38,7 +51,14 @@ export default function LoginPage() {
             <CardContent className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="m@example.com" 
+                  required 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
@@ -54,8 +74,8 @@ export default function LoginPage() {
               </div>
             </CardContent>
             <CardFooter className="flex-col gap-4">
-              <Button asChild className="w-full">
-                <Link href="/dashboard">Sign in</Link>
+              <Button onClick={handleSignIn} className="w-full">
+                Sign in
               </Button>
               <div className="mt-4 text-center text-sm">
                 Don&apos;t have an account?{' '}

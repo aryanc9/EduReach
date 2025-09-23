@@ -68,10 +68,6 @@ export default function FacultyDashboardPage() {
             });
           return { ...l, isLive: !l.isLive };
         }
-        // Ensure only one lecture is live at a time
-        if (l.id !== lectureId && l.isLive && !targetLecture.isLive) {
-            return { ...l, isLive: false };
-        }
         return l;
       })
     );
