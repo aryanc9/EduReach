@@ -5,9 +5,9 @@ import {
   GraduationCap,
   LayoutDashboard,
   CalendarPlus,
-  Users,
+  LogOut,
 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Sidebar,
@@ -16,9 +16,9 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
-
 
 const facultyMenuItems = [
     {
@@ -35,6 +35,11 @@ const facultyMenuItems = [
 
 export function FacultySidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    router.push('/login');
+  };
 
   return (
     <Sidebar>
@@ -68,6 +73,19 @@ export function FacultySidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
+      <Separator />
+      <SidebarFooter>
+        <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                    <div>
+                        <LogOut />
+                        <span>Logout</span>
+                    </div>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
