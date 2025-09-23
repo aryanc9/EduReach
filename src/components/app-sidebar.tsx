@@ -34,8 +34,8 @@ const menuItems = [
     icon: BookOpen,
   },
   {
-    href: '/all-recordings',
-    label: 'All Recordings',
+    href: '/recording-dashboard',
+    label: 'Recording Dashboard',
     icon: PlaySquare,
   },
   {
